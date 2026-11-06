@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isText(value, minSize, maxSize) {
+      return value is string && value.size() >= minSize && value.size() <= maxSize;
+    }
+
+    function isIntBetween(value, min, max) {
+      return value is int && value >= min && value <= max;
+    }
+
+    // Campo opcional: se presente, precisa satisfazer a validacao.
+    function optionalText(data, field, maxSize) {
+      return !(field in data) || isText(data[field], 0, maxSize);
+    }
+
+    function optionalIntBetween(data, field, min, max) {
+      return !(field in data) || isIntBetween(data[field], min, max);
+    }
+
+    function hasValidTimestampsOnCreate() {
+      return request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function hasValidTimestampsOnUpdate() {
+      return request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'displayName', 'email', 'quitDate', 'cigarettesPerDay',
+          'cigarettesPerPack', 'pricePerPack', 'createdAt', 'updatedAt'
+        ])
+        && isText(data.displayName, 1, 100)
+        && isText(data.email, 3, 320)
+        && (!('quitDate' in data) || data.quitDate is timestamp)
+        && optionalIntBetween(data, 'cigarettesPerDay', 1, 200)
+        && optionalIntBetween(data, 'cigarettesPerPack', 1, 100)
+        && (!('pricePerPack' in data)
+          || (data.pricePerPack is number
+            && data.pricePerPack >= 0
+            && data.pricePerPack <= 1000));
+    }
+
+    function isValidDailyLog(data, logId) {
+      return logId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.keys().hasAll(['date', 'cigarettesSmoked', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'date', 'cigarettesSmoked', 'cravingLevel', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.date == logId
+        && isIntBetween(data.cigarettesSmoked, 0, 200)
+        && optionalIntBetween(data, 'cravingLevel', 1, 5)
+        && optionalText(data, 'note', 500);
+    }
+
+    function isValidRelapse(data) {
+      return data.keys().hasAll(['occurredAt', 'cigarettesSmoked', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'occurredAt', 'cigarettesSmoked', 'trigger', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.occurredAt is timestamp
+        && isIntBetween(data.cigarettesSmoked, 1, 200)
+        && optionalText(data, 'trigger', 100)
+        && optionalText(data, 'note', 500);
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasOnly([
+          'title', 'summary', 'messageCount', 'createdAt', 'lastMessageAt'
+        ])
+        && data.keys().hasAll([
+          'title', 'summary', 'messageCount', 'createdAt', 'lastMessageAt'
+        ])
+        && isText(data.title, 1, 100)
+        && isText(data.summary, 0, 4000)
+        && data.messageCount is int
+        && data.messageCount >= 0
+        && data.createdAt is timestamp
+        && data.lastMessageAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasOnly(['role', 'text', 'createdAt'])
+        && data.keys().hasAll(['role', 'text', 'createdAt'])
+        && data.role in ['user', 'model']
+        && isText(data.text, 1, 20000)
+        && data.createdAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && isValidProfile(request.resource.data)
+        && hasValidTimestampsOnCreate();
+      allow update: if isOwner(uid)
+        && isValidProfile(request.resource.data)
+        && hasValidTimestampsOnUpdate();
+
+      match /dailyLogs/{logId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidDailyLog(request.resource.data, logId)
+          && hasValidTimestampsOnCreate();
+        allow update: if isOwner(uid)
+          && isValidDailyLog(request.resource.data, logId)
+          && hasValidTimestampsOnUpdate();
+      }
+
+      match /relapses/{relapseId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidRelapse(request.resource.data)
+          && hasValidTimestampsOnCreate();
+        allow update: if isOwner(uid)
+          && isValidRelapse(request.resource.data)
+          && hasValidTimestampsOnUpdate();
+      }
+
+      match /conversations/{conversationId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidConversation(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid)
+          && isValidConversation(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+
+        // Mensagens sao imutaveis: so podem ser criadas, lidas e excluidas.
+        match /messages/{messageId} {
+          allow read, delete: if isOwner(uid);
+          allow create: if isOwner(uid) && isValidMessage(request.resource.data);
+        }
+      }
+
+      match /achievements/{achievementId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['unlockedAt'])
+          && request.resource.data.unlockedAt == request.time;
+      }
+    }
+  }
+}

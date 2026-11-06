@@ -161,6 +161,14 @@ users/{uid}/achievements/{achievementId}
 
 The achievements catalog lives in code. Each Gemini request sends the conversation summary plus the latest messages, not the full history.
 
+Rules live in `recomeco/firestore.rules`. `date` in `dailyLogs` is the `yyyy-MM-dd` text equal to the document ID. Profile quit fields are optional until onboarding is complete. Messages and achievements cannot be edited after creation.
+
+To test the rules, run from `recomeco/` with `JAVA_HOME` pointing to a JDK (Android Studio's `jbr` works):
+
+```bash
+firebase emulators:exec --only firestore --project demo-recomeco "node --test firestore-tests/rules.test.js"
+```
+
 ## Planned modules (initial proposal, may be adjusted)
 
 1. Authentication and user profile.
