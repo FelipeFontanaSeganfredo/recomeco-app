@@ -6,6 +6,10 @@ Flutter application for smoking cessation support, built as an academic project 
 
 The Flutter app lives in `recomeco/` (one level below the git root). Run `flutter` commands from there.
 
+## Delivery
+
+Deadline: December 10, 2026. Deliverables: presentation, GitHub repository and APK.
+
 ## Mandatory academic requirements
 
 These must not be neglected in architectural decisions:
@@ -112,12 +116,50 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 
 ## Confirmed decisions
 
-- Firebase: use a new project dedicated to Recomeço, not `projfirebase20262`.
+- Firebase: project `recomeco-app-2026`, dedicated to Recomeço (do not use `projfirebase20262`).
+- Application ID: `com.felipeseganfredo.recomeco`.
 - Target platforms: Android and Web.
 - Authentication: email/password and Google sign-in.
 - Gemini: use `firebase_ai` with App Check, keeping to the free tier or the lowest possible cost.
 - Relapses: only an explicitly registered relapse resets the days-without-smoking count. A daily log with consumption does not reset it; after the quit date, the app suggests registering a relapse.
 - Repository location: stays in the current folder (OneDrive sync is disabled).
+
+## Architecture
+
+Flow: UI widgets → providers/controllers → repositories → Firebase/Gemini.
+
+- UI never accesses Firebase directly.
+- Business rules (streaks, savings, achievements) are pure Dart, with no Flutter or Firebase imports.
+- Metrics are computed from records, not stored.
+- Repositories convert Firebase exceptions into failures with user-facing messages in Portuguese.
+
+Directory layout, inside `recomeco/lib/`:
+
+- `core/`: theme, routes, errors, formatting, shared widgets.
+- `features/<feature>/{data,domain,presentation}`: `auth`, `profile`, `dashboard`, `consumption`, `relapses`, `assistant`, `achievements`.
+
+Planned packages, added only in the stage that uses them: `firebase_auth`, `cloud_firestore`, `firebase_ai`, `firebase_app_check`, `flutter_riverpod` (no code generation), `go_router`, `intl`, and `fl_chart` only if the progress chart stays in scope. `flutter_web_plugins` is a direct dependency because the Web build fails without it.
+
+## Firestore data model
+
+All data lives under the user, and only that `uid` may read or write it.
+
+```text
+users/{uid}
+  displayName, email, quitDate, cigarettesPerDay, cigarettesPerPack, pricePerPack, createdAt, updatedAt
+users/{uid}/dailyLogs/{yyyy-MM-dd}
+  date, cigarettesSmoked, cravingLevel?, note?, createdAt, updatedAt
+users/{uid}/relapses/{id}
+  occurredAt, cigarettesSmoked, trigger?, note?, createdAt, updatedAt
+users/{uid}/conversations/{id}
+  title, summary, messageCount, createdAt, lastMessageAt
+users/{uid}/conversations/{id}/messages/{id}
+  role (user|model), text, createdAt
+users/{uid}/achievements/{achievementId}
+  unlockedAt
+```
+
+The achievements catalog lives in code. Each Gemini request sends the conversation summary plus the latest messages, not the full history.
 
 ## Planned modules (initial proposal, may be adjusted)
 
