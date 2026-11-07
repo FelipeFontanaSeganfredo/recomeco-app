@@ -19,6 +19,8 @@ class AppRoutes {
     required int cigarettes,
   }) => '/registros/recaidas/nova?data=$date&cigarros=$cigarettes';
   static const String assistant = '/assistente';
+  static const String assistantNew = '/assistente/nova';
+  static String assistantChat(String id) => '/assistente/$id';
   static const String profile = '/perfil';
   static const String profileEdit = '/perfil/editar';
   static const String settings = '/perfil/configuracoes';

@@ -6,6 +6,9 @@ import 'package:recomeco/core/errors/app_failure.dart';
 import 'package:recomeco/core/time/clock_provider.dart';
 import 'package:recomeco/features/auth/domain/app_user.dart';
 import 'package:recomeco/features/auth/presentation/auth_providers.dart';
+import 'package:recomeco/features/assistant/domain/chat_message.dart';
+import 'package:recomeco/features/assistant/domain/conversation.dart';
+import 'package:recomeco/features/assistant/presentation/assistant_providers.dart';
 import 'package:recomeco/features/consumption/domain/daily_log.dart';
 import 'package:recomeco/features/consumption/presentation/daily_log_providers.dart';
 import 'package:recomeco/features/profile/domain/user_profile.dart';
@@ -16,6 +19,8 @@ import 'package:recomeco/features/settings/domain/app_theme_preference.dart';
 import 'package:recomeco/features/settings/presentation/theme_preference_controller.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_assistant_gateway.dart';
+import 'fake_conversation_repository.dart';
 import 'fake_daily_log_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_relapse_repository.dart';
@@ -39,6 +44,8 @@ class TestRepositories {
     required this.profile,
     required this.dailyLog,
     required this.relapse,
+    required this.conversation,
+    required this.assistantGateway,
     required this.themePreference,
   });
 
@@ -46,6 +53,8 @@ class TestRepositories {
   final FakeProfileRepository profile;
   final FakeDailyLogRepository dailyLog;
   final FakeRelapseRepository relapse;
+  final FakeConversationRepository conversation;
+  final FakeAssistantGateway assistantGateway;
   final FakeThemePreferenceRepository themePreference;
 }
 
@@ -57,9 +66,13 @@ Future<TestRepositories> pumpTestApp(
   AppFailure? profileFailure,
   AppFailure? dailyLogFailure,
   AppFailure? relapseFailure,
+  AppFailure? conversationFailure,
   Map<String, UserProfile>? profiles,
   Map<String, List<DailyLog>>? dailyLogs,
   Map<String, List<Relapse>>? relapses,
+  Map<String, List<Conversation>>? conversations,
+  Map<String, Map<String, List<ChatMessage>>>? messages,
+  FakeAssistantGateway? assistantGateway,
   DateTime? now,
   DateTime Function()? clock,
   AppThemePreference themePreference = AppThemePreference.system,
@@ -80,6 +93,12 @@ Future<TestRepositories> pumpTestApp(
     relapses: relapses,
     failure: relapseFailure,
   );
+  final conversation = FakeConversationRepository(
+    conversations: conversations,
+    messages: messages,
+    failure: conversationFailure,
+  );
+  final gateway = assistantGateway ?? FakeAssistantGateway();
   final themePreferenceRepository = FakeThemePreferenceRepository(
     initialPreference: themePreference,
   );
@@ -87,6 +106,7 @@ Future<TestRepositories> pumpTestApp(
   addTearDown(profile.dispose);
   addTearDown(dailyLog.dispose);
   addTearDown(relapse.dispose);
+  addTearDown(conversation.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -95,6 +115,8 @@ Future<TestRepositories> pumpTestApp(
         profileRepositoryProvider.overrideWithValue(profile),
         dailyLogRepositoryProvider.overrideWithValue(dailyLog),
         relapseRepositoryProvider.overrideWithValue(relapse),
+        conversationRepositoryProvider.overrideWithValue(conversation),
+        assistantGatewayProvider.overrideWithValue(gateway),
         themePreferenceRepositoryProvider.overrideWithValue(
           themePreferenceRepository,
         ),
@@ -113,6 +135,8 @@ Future<TestRepositories> pumpTestApp(
     profile: profile,
     dailyLog: dailyLog,
     relapse: relapse,
+    conversation: conversation,
+    assistantGateway: gateway,
     themePreference: themePreferenceRepository,
   );
 }

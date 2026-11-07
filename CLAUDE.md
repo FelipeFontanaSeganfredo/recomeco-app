@@ -122,6 +122,7 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 - Authentication: email/password and Google sign-in.
 - Gemini: use `firebase_ai` with App Check, keeping to the free tier or the lowest possible cost.
 - App Check providers: reCAPTCHA Enterprise on Android (`AndroidReCaptchaProvider`, Preview) and Web, so the delivered APK needs no Google Play or Play Console. The debug provider is for development only and never ships in the delivered APK. Fallback if reCAPTCHA fails on a real phone: delay enforcement in the console, at most until January 21, 2027.
+- Gemini privacy: the free tier terms allow human review and product improvement, say not to submit personal information, and require users to be 18 or older. Requests carry only progress numbers and the conversation, never name, email or identifiers, and the chat shows a permanent notice.
 - Gemini model: start with `gemini-3.5-flash-lite`, defined in a single place; switch to `gemini-3.8-flash` if answers are too weak.
 - Relapses: only an explicitly registered relapse resets the days-without-smoking count. A daily log with consumption does not reset it; after the quit date, the app suggests registering a relapse.
 - Repository location: stays in the current folder (OneDrive sync is disabled).
@@ -131,7 +132,7 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 ## Open issues
 
 - [ ] Test the APK on a real Android phone before delivery. On the `Pixel_7` emulator, the host GPU mode shows flicker and corrupted or black frames after login, while the same APK renders correctly with `-gpu swiftshader_indirect`. Confirm that a real device is not affected. The developer will have the phone available soon.
-- [ ] Test Gemini through App Check with the release APK on the real phone, without the debug provider. This is the main remaining delivery risk.
+- [ ] Gemini through App Check in the release APK is NOT validated. On the emulator, a fresh attestation fails with `403 App attestation failed` from reCAPTCHA; an earlier success likely reused a cached debug token. Test on the real phone with a clean install, since the debug and release builds share stored tokens. Try the lowest risk threshold, then the enforcement delay fallback. This is the main remaining delivery risk.
 
 ## Architecture
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/assistant/presentation/assistant_page.dart';
+import '../../features/assistant/presentation/chat_page.dart';
 import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
@@ -113,6 +114,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.assistant,
                 builder: (context, state) => const AssistantPage(),
+                routes: [
+                  GoRoute(
+                    path: 'nova',
+                    builder: (context, state) => const ChatPage(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) =>
+                        ChatPage(conversationId: state.pathParameters['id']),
+                  ),
+                ],
               ),
             ],
           ),
