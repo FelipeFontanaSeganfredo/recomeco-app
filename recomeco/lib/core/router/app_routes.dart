@@ -10,6 +10,8 @@ class AppRoutes {
   static const String sessionError = '/erro';
   static const String dashboard = '/inicio';
   static const String consumption = '/registros';
+  static const String consumptionNew = '/registros/novo';
+  static String consumptionEdit(String date) => '/registros/$date';
   static const String assistant = '/assistente';
   static const String profile = '/perfil';
   static const String profileEdit = '/perfil/editar';

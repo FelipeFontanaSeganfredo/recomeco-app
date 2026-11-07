@@ -11,4 +11,15 @@ void main() {
       expect(DailyLog.dateKeyFor(DateTime(2026, 12, 31)), '2026-12-31');
     });
   });
+
+  group('DailyLog.dateFromKey', () {
+    test('parses a key into a local date', () {
+      expect(DailyLog.dateFromKey('2026-03-05'), DateTime(2026, 3, 5));
+    });
+
+    test('round-trips dateKeyFor', () {
+      final date = DateTime(2026, 12, 31);
+      expect(DailyLog.dateFromKey(DailyLog.dateKeyFor(date)), date);
+    });
+  });
 }

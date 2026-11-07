@@ -7,6 +7,7 @@ import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/consumption/presentation/consumption_page.dart';
+import '../../features/consumption/presentation/daily_log_form_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/profile/presentation/profile_form_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
@@ -79,6 +80,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.consumption,
                 builder: (context, state) => const ConsumptionPage(),
+                routes: [
+                  GoRoute(
+                    path: 'novo',
+                    builder: (context, state) => const DailyLogFormPage(),
+                  ),
+                  GoRoute(
+                    path: ':date',
+                    builder: (context, state) =>
+                        DailyLogFormPage(date: state.pathParameters['date']),
+                  ),
+                ],
               ),
             ],
           ),

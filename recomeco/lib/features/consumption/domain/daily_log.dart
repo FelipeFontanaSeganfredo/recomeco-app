@@ -22,6 +22,16 @@ class DailyLog {
     return '${date.year}-$month-$day';
   }
 
+  /// Returns the local date represented by a `yyyy-MM-dd` key.
+  static DateTime dateFromKey(String key) {
+    final parts = key.split('-');
+    return DateTime(
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+      int.parse(parts[2]),
+    );
+  }
+
   DailyLog copyWith({
     String? date,
     int? cigarettesSmoked,
