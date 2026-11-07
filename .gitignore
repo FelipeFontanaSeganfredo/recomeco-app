@@ -1,0 +1,13 @@
+# Regras gerais do repositório. As regras do app Flutter ficam em recomeco/.gitignore.
+
+# Chaves de assinatura e senhas de release: nunca versionar.
+*.jks
+*.keystore
+**/android/key.properties
+
+# Arquivos locais e de sistema.
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.swp
