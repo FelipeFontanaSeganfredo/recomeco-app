@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../../core/errors/app_failure.dart';
-import '../../../core/errors/firestore_failure.dart';
+import '../../../core/data/firestore_guard.dart';
 import '../domain/daily_log.dart';
 import '../domain/daily_log_repository.dart';
 import 'daily_log_mapper.dart';
@@ -10,6 +9,9 @@ import 'daily_log_mapper.dart';
 class FirestoreDailyLogRepository implements DailyLogRepository {
   FirestoreDailyLogRepository(this._firestore);
 
+  static const _invalidDataMessage =
+      'Os dados dos seus registros estão inválidos.';
+
   final FirebaseFirestore _firestore;
 
   CollectionReference<Map<String, dynamic>> _logs(String uid) {
@@ -17,67 +19,55 @@ class FirestoreDailyLogRepository implements DailyLogRepository {
   }
 
   @override
-  Stream<List<DailyLog>> watchLogs(String uid) async* {
-    try {
-      // `await for`, e nao `yield*`: erros repassados por `yield*` nao passam
-      // pelos blocos `on` abaixo e chegariam sem conversao a tela.
-      final snapshots = _logs(uid)
-          .orderBy('date', descending: true)
-          .snapshots();
-      await for (final snapshot in snapshots) {
-        yield snapshot.docs
-            .map(
-              (document) =>
-                  DailyLogMapper.fromFirestore(document.id, document.data()),
-            )
-            .toList();
-      }
-    } on FirebaseException catch (error) {
-      throw firestoreFailureFromCode(error.code);
-    } on FormatException {
-      throw const AppFailure('Os dados dos seus registros estão inválidos.');
-    }
+  Stream<List<DailyLog>> watchLogs(String uid) {
+    final snapshots = _logs(uid)
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (document) =>
+                    DailyLogMapper.fromFirestore(document.id, document.data()),
+              )
+              .toList(),
+        );
+
+    return guardFirestoreStream(
+      snapshots,
+      invalidDataMessage: _invalidDataMessage,
+    );
   }
 
   @override
-  Future<void> createLog(String uid, DailyLog log) async {
-    try {
-      await _logs(uid).doc(log.date).set({
+  Future<void> createLog(String uid, DailyLog log) {
+    return guardFirestore(
+      () => _logs(uid).doc(log.date).set({
         ...DailyLogMapper.toFirestore(log),
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } on FirebaseException catch (error) {
-      throw firestoreFailureFromCode(error.code);
-    } on FormatException {
-      throw const AppFailure('Os dados dos seus registros estão inválidos.');
-    }
+      }),
+      invalidDataMessage: _invalidDataMessage,
+    );
   }
 
   @override
-  Future<void> updateLog(String uid, DailyLog log) async {
-    try {
-      await _logs(uid).doc(log.date).update({
+  Future<void> updateLog(String uid, DailyLog log) {
+    return guardFirestore(
+      () => _logs(uid).doc(log.date).update({
         ...DailyLogMapper.toFirestore(log),
         'updatedAt': FieldValue.serverTimestamp(),
         if (log.cravingLevel == null) 'cravingLevel': FieldValue.delete(),
         if (log.note == null) 'note': FieldValue.delete(),
-      });
-    } on FirebaseException catch (error) {
-      throw firestoreFailureFromCode(error.code);
-    } on FormatException {
-      throw const AppFailure('Os dados dos seus registros estão inválidos.');
-    }
+      }),
+      invalidDataMessage: _invalidDataMessage,
+    );
   }
 
   @override
-  Future<void> deleteLog(String uid, String date) async {
-    try {
-      await _logs(uid).doc(date).delete();
-    } on FirebaseException catch (error) {
-      throw firestoreFailureFromCode(error.code);
-    } on FormatException {
-      throw const AppFailure('Os dados dos seus registros estão inválidos.');
-    }
+  Future<void> deleteLog(String uid, String date) {
+    return guardFirestore(
+      () => _logs(uid).doc(date).delete(),
+      invalidDataMessage: _invalidDataMessage,
+    );
   }
 }

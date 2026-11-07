@@ -11,6 +11,7 @@ import '../../features/consumption/presentation/daily_log_form_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/profile/presentation/profile_form_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
+import '../../features/relapses/presentation/relapse_form_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/loading_page.dart';
 import '../widgets/session_error_page.dart';
@@ -84,6 +85,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'novo',
                     builder: (context, state) => const DailyLogFormPage(),
+                  ),
+                  GoRoute(
+                    path: 'recaidas/nova',
+                    builder: (context, state) => RelapseFormPage(
+                      initialDate: state.uri.queryParameters['data'],
+                      initialCigarettes: state.uri.queryParameters['cigarros'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'recaidas/:id',
+                    builder: (context, state) =>
+                        RelapseFormPage(id: state.pathParameters['id']),
                   ),
                   GoRoute(
                     path: ':date',

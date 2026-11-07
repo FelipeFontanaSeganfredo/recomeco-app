@@ -3,9 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/async_error_listener.dart';
 import '../../../core/widgets/form_page_layout.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../profile/presentation/profile_providers.dart';
+import '../../relapses/domain/relapse.dart';
+import '../../relapses/domain/relapse_suggestion.dart';
+import '../../relapses/presentation/relapse_providers.dart';
 import '../domain/daily_log.dart';
 import '../domain/daily_log_validators.dart';
 import 'daily_log_controller.dart';
@@ -147,6 +152,85 @@ class _DailyLogFormPageState extends ConsumerState<DailyLogFormPage> {
       return;
     }
 
+    final shouldSuggest = await _shouldSuggestRelapse(log);
+    if (!mounted) {
+      return;
+    }
+    if (shouldSuggest) {
+      await _showRelapseSuggestion(log);
+      return;
+    }
+
+    context.pop();
+  }
+
+  /// Decide se o registro salvo deve sugerir uma recaída.
+  ///
+  /// Na edição, só verifica quando o registro anterior não tinha cigarros.
+  /// Falhas ao ler as recaídas não impedem a volta para a lista.
+  Future<bool> _shouldSuggestRelapse(DailyLog log) async {
+    if (_isEditing && _initialLog?.cigarettesSmoked != 0) {
+      return false;
+    }
+
+    final List<Relapse> relapses;
+    try {
+      // A espera tem limite para o formulario nunca ficar preso sem resposta.
+      relapses = await ref
+          .read(relapsesProvider.future)
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {
+      return false;
+    }
+    if (!mounted) {
+      return false;
+    }
+
+    return shouldSuggestRelapse(
+      logDate: log.date,
+      cigarettesSmoked: log.cigarettesSmoked,
+      quitDate: ref.read(currentProfileProvider).value?.quitDate,
+      relapses: relapses,
+    );
+  }
+
+  Future<void> _showRelapseSuggestion(DailyLog log) async {
+    final register = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Registrar como recaída?'),
+          content: const Text(
+            'Registrar um dia com cigarros não zera sua contagem. '
+            'Se você considera este dia uma recaída, pode registrá-lo agora.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Agora não'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Registrar recaída'),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) {
+      return;
+    }
+
+    if (register == true) {
+      context.pushReplacement(
+        AppRoutes.relapseNewFromLog(
+          date: log.date,
+          cigarettes: log.cigarettesSmoked,
+        ),
+      );
+      return;
+    }
+
     context.pop();
   }
 
@@ -188,6 +272,9 @@ class _DailyLogFormPageState extends ConsumerState<DailyLogFormPage> {
   @override
   Widget build(BuildContext context) {
     listenAsyncErrors(context, ref, dailyLogControllerProvider);
+    // Mantem as recaidas ativas: sem um ouvinte, o Riverpod pausa o stream e
+    // `relapsesProvider.future` poderia nunca terminar ao salvar o registro.
+    ref.watch(relapsesProvider);
     final isLoading = ref.watch(dailyLogControllerProvider).isLoading;
     final title = _isEditing ? 'Editar registro' : 'Novo registro';
 

@@ -186,6 +186,8 @@ void main() {
       '  Depois do almoço.  ',
     );
     await tapSave(tester);
+    await tester.tap(find.text('Agora não'));
+    await tester.pumpAndSettle();
 
     expect(repositories.dailyLog.calls, contains('createLog'));
     final saved = repositories.dailyLog.logsFor('usuario-1').single;

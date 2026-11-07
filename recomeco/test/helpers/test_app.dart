@@ -9,10 +9,13 @@ import 'package:recomeco/features/consumption/domain/daily_log.dart';
 import 'package:recomeco/features/consumption/presentation/daily_log_providers.dart';
 import 'package:recomeco/features/profile/domain/user_profile.dart';
 import 'package:recomeco/features/profile/presentation/profile_providers.dart';
+import 'package:recomeco/features/relapses/domain/relapse.dart';
+import 'package:recomeco/features/relapses/presentation/relapse_providers.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_daily_log_repository.dart';
 import 'fake_profile_repository.dart';
+import 'fake_relapse_repository.dart';
 
 /// Perfil completo usado como exemplo nos testes.
 final UserProfile sampleCompleteProfile = UserProfile(
@@ -31,11 +34,13 @@ class TestRepositories {
     required this.auth,
     required this.profile,
     required this.dailyLog,
+    required this.relapse,
   });
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profile;
   final FakeDailyLogRepository dailyLog;
+  final FakeRelapseRepository relapse;
 }
 
 /// Monta o aplicativo com os repositórios falsos e aguarda a estabilização.
@@ -45,8 +50,10 @@ Future<TestRepositories> pumpTestApp(
   AppFailure? authFailure,
   AppFailure? profileFailure,
   AppFailure? dailyLogFailure,
+  AppFailure? relapseFailure,
   Map<String, UserProfile>? profiles,
   Map<String, List<DailyLog>>? dailyLogs,
+  Map<String, List<Relapse>>? relapses,
 }) async {
   final auth = FakeAuthRepository(
     initialUser: initialUser,
@@ -60,9 +67,14 @@ Future<TestRepositories> pumpTestApp(
     logs: dailyLogs,
     failure: dailyLogFailure,
   );
+  final relapse = FakeRelapseRepository(
+    relapses: relapses,
+    failure: relapseFailure,
+  );
   addTearDown(auth.dispose);
   addTearDown(profile.dispose);
   addTearDown(dailyLog.dispose);
+  addTearDown(relapse.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -70,11 +82,17 @@ Future<TestRepositories> pumpTestApp(
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profile),
         dailyLogRepositoryProvider.overrideWithValue(dailyLog),
+        relapseRepositoryProvider.overrideWithValue(relapse),
       ],
       child: const RecomecoApp(),
     ),
   );
   await tester.pumpAndSettle();
 
-  return TestRepositories(auth: auth, profile: profile, dailyLog: dailyLog);
+  return TestRepositories(
+    auth: auth,
+    profile: profile,
+    dailyLog: dailyLog,
+    relapse: relapse,
+  );
 }
