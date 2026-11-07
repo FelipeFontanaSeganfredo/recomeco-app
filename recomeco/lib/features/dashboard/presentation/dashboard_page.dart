@@ -126,6 +126,7 @@ class _DashboardContent extends StatelessWidget {
             }
 
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [avoided, const SizedBox(height: 12), savings],
             );
           },

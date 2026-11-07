@@ -10,10 +10,12 @@ import {
   deleteField,
   doc,
   getDoc,
+  increment,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 const ALICE = 'alice';
@@ -233,6 +235,17 @@ describe('conversas e mensagens', () => {
     );
     await assertFails(updateDoc(convRef(), { createdAt: serverTimestamp() }));
     await assertSucceeds(deleteDoc(convRef()));
+  });
+
+  it('grava a mensagem e atualiza a conversa no mesmo lote', async () => {
+    await setDoc(convRef(), conversation());
+    const batch = writeBatch(aliceDb);
+    batch.set(msgRef(), message());
+    batch.update(convRef(), {
+      messageCount: increment(1),
+      lastMessageAt: serverTimestamp(),
+    });
+    await assertSucceeds(batch.commit());
   });
 
   it('aceita mensagens do usuario e do modelo', async () => {
