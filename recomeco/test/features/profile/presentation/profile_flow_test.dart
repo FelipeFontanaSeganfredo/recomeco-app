@@ -85,7 +85,10 @@ void main() {
     await pickTodayAsQuitDate(tester);
     await tester.enterText(fieldWithLabel('Cigarros por dia'), '10');
     await tester.enterText(fieldWithLabel('Preço do maço (R\$)'), '12,50');
-    await tester.tap(find.widgetWithText(FilledButton, 'Começar'));
+    final startButton = find.widgetWithText(FilledButton, 'Começar');
+    await tester.ensureVisible(startButton);
+    await tester.pumpAndSettle();
+    await tester.tap(startButton);
     await tester.pumpAndSettle();
 
     final saved = repositories.profile.profileFor('novo');
@@ -236,7 +239,7 @@ void main() {
       await openProfileTab(tester);
       expect(find.text('Ana'), findsOneWidget);
 
-      final signOutButton = find.widgetWithText(FilledButton, 'Sair');
+      final signOutButton = find.widgetWithText(OutlinedButton, 'Sair');
       await tester.ensureVisible(signOutButton);
       await tester.pumpAndSettle();
       await tester.tap(signOutButton);

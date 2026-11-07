@@ -114,7 +114,10 @@ void main() {
   testWidgets('cadastro com senhas diferentes é rejeitado', (tester) async {
     final repositories = await pumpApp(tester);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Criar conta'));
+    final createAccount = find.widgetWithText(TextButton, 'Criar conta');
+    await tester.ensureVisible(createAccount);
+    await tester.pumpAndSettle();
+    await tester.tap(createAccount);
     await tester.pumpAndSettle();
 
     expect(appBarText('Criar conta'), findsOneWidget);
@@ -133,7 +136,10 @@ void main() {
   testWidgets('cadastro válido leva à Configuração inicial', (tester) async {
     final repositories = await pumpApp(tester, profiles: {});
 
-    await tester.tap(find.widgetWithText(TextButton, 'Criar conta'));
+    final createAccount = find.widgetWithText(TextButton, 'Criar conta');
+    await tester.ensureVisible(createAccount);
+    await tester.pumpAndSettle();
+    await tester.tap(createAccount);
     await tester.pumpAndSettle();
 
     await tester.enterText(fieldWithLabel('E-mail'), 'novo@exemplo.com');
@@ -152,7 +158,10 @@ void main() {
   ) async {
     final repositories = await pumpApp(tester);
 
-    await tester.tap(find.text('Esqueci minha senha'));
+    final forgotPassword = find.text('Esqueci minha senha');
+    await tester.ensureVisible(forgotPassword);
+    await tester.pumpAndSettle();
+    await tester.tap(forgotPassword);
     await tester.pumpAndSettle();
 
     expect(appBarText('Recuperar senha'), findsOneWidget);
@@ -191,7 +200,7 @@ void main() {
 
     expect(find.text('usuario@exemplo.com'), findsOneWidget);
 
-    final signOutButton = find.widgetWithText(FilledButton, 'Sair');
+    final signOutButton = find.widgetWithText(OutlinedButton, 'Sair');
     await tester.ensureVisible(signOutButton);
     await tester.pumpAndSettle();
     await tester.tap(signOutButton);

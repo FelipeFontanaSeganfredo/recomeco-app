@@ -21,4 +21,5 @@ class AppRoutes {
   static const String assistant = '/assistente';
   static const String profile = '/perfil';
   static const String profileEdit = '/perfil/editar';
+  static const String settings = '/perfil/configuracoes';
 }

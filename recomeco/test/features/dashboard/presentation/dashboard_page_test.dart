@@ -41,12 +41,9 @@ void main() {
   testWidgets('mostra saudação, dias, evitados e economia', (tester) async {
     await pumpDashboard(tester);
 
-    expect(find.text('Olá, Ana!'), findsOneWidget);
-    expect(find.text('10 dias sem fumar'), findsOneWidget);
-    expect(
-      find.text('Contando desde ${compactDate(tester, quitDate)}'),
-      findsOneWidget,
-    );
+    expect(find.text('Boa tarde, Ana'), findsOneWidget);
+    expect(find.text('10 dias de recomeço'), findsOneWidget);
+    expect(find.text('Desde ${compactDate(tester, quitDate)}'), findsOneWidget);
     expect(find.text('Cigarros evitados'), findsOneWidget);
     expect(find.text('200'), findsOneWidget);
     expect(find.text('Economia'), findsOneWidget);
@@ -57,7 +54,7 @@ void main() {
     tester,
   ) async {
     await pumpDashboard(tester);
-    expect(find.text('10 dias sem fumar'), findsOneWidget);
+    expect(find.text('10 dias de recomeço'), findsOneWidget);
 
     await pumpTestApp(
       tester,
@@ -68,7 +65,7 @@ void main() {
       now: now,
     );
 
-    expect(find.text('1 dia sem fumar'), findsOneWidget);
+    expect(find.text('1 dia de recomeço'), findsOneWidget);
   });
 
   testWidgets('sem recaídas a seção de recaídas não aparece', (tester) async {
@@ -101,15 +98,15 @@ void main() {
       await tester.tap(find.text('Tentar novamente'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Olá, Ana!'), findsOneWidget);
-      expect(find.text('10 dias sem fumar'), findsOneWidget);
+      expect(find.text('Boa tarde, Ana'), findsOneWidget);
+      expect(find.text('10 dias de recomeço'), findsOneWidget);
     },
   );
 
   testWidgets('criar uma recaída hoje zera os dias sem fumar', (tester) async {
     final repositories = await pumpDashboard(tester);
 
-    expect(find.text('10 dias sem fumar'), findsOneWidget);
+    expect(find.text('10 dias de recomeço'), findsOneWidget);
 
     await repositories.relapse.createRelapse(
       'usuario-1',
@@ -121,7 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('0 dias sem fumar'), findsOneWidget);
+    expect(find.text('Hoje é um novo começo'), findsOneWidget);
     expect(find.text('200'), findsOneWidget);
     expect(find.text('R\$ 100,00'), findsOneWidget);
     expect(find.text('1 recaída registrada'), findsOneWidget);
@@ -132,7 +129,7 @@ void main() {
   ) async {
     final repositories = await pumpDashboard(tester);
 
-    expect(find.text('10 dias sem fumar'), findsOneWidget);
+    expect(find.text('10 dias de recomeço'), findsOneWidget);
 
     await repositories.dailyLog.createLog(
       'usuario-1',
@@ -143,6 +140,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('10 dias sem fumar'), findsOneWidget);
+    expect(find.text('10 dias de recomeço'), findsOneWidget);
   });
 }

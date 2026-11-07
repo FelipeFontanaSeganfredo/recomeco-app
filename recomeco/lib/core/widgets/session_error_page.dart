@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import 'async_error_listener.dart';
+import 'error_state.dart';
 
 /// Página exibida quando o perfil não pôde ser carregado.
 class SessionErrorPage extends ConsumerWidget {
@@ -27,19 +28,14 @@ class SessionErrorPage extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    error == null
+                  ErrorState(
+                    message: error == null
                         ? 'Não foi possível carregar seu perfil.'
                         : errorMessageFor(error),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: () => ref.invalidate(currentProfileProvider),
-                    child: const Text('Tentar novamente'),
+                    onRetry: () => ref.invalidate(currentProfileProvider),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton(
+                  TextButton(
                     onPressed: isLoading
                         ? null
                         : () => ref

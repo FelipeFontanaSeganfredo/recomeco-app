@@ -368,7 +368,7 @@ void main() {
 
     await tester.tap(navigationBarText('Perfil'));
     await tester.pumpAndSettle();
-    final signOutButton = find.widgetWithText(FilledButton, 'Sair');
+    final signOutButton = find.widgetWithText(OutlinedButton, 'Sair');
     await tester.ensureVisible(signOutButton);
     await tester.pumpAndSettle();
     await tester.tap(signOutButton);

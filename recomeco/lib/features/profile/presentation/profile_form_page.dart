@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/async_error_listener.dart';
+import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/form_page_layout.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -160,6 +161,7 @@ class _ProfileFormPageState extends ConsumerState<ProfileFormPage> {
     if (isOnboarding) {
       listenAsyncErrors(context, ref, authControllerProvider);
     }
+    final theme = Theme.of(context);
 
     return FormPageLayout(
       appBar: AppBar(
@@ -170,6 +172,25 @@ class _ProfileFormPageState extends ConsumerState<ProfileFormPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (isOnboarding) ...[
+              const Center(child: BrandMark(size: 72)),
+              const SizedBox(height: 16),
+              Text(
+                'Vamos preparar o seu recomeço',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Com estes dados, calculamos seu progresso e sua economia. '
+                'Você pode alterá-los depois no perfil.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
             TextFormField(
               controller: _displayNameController,
               decoration: const InputDecoration(

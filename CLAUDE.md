@@ -124,6 +124,11 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 - Relapses: only an explicitly registered relapse resets the days-without-smoking count. A daily log with consumption does not reset it; after the quit date, the app suggests registering a relapse.
 - Repository location: stays in the current folder (OneDrive sync is disabled).
 - Visual direction: "Amanhecer" — warm and human, not clinical: cream backgrounds, terracotta accent (`#C8553D`, darkened to `#B5472F` where text sits on it, for contrast), serif numerals and headings, and welcoming copy ("dias de recomeço"). A visual polish stage comes before the Gemini integration.
+- Appearance: the user picks system, light or dark in a Settings page reached from the Profile tab. The choice is stored per device with `shared_preferences`, not in Firestore.
+
+## Open issues
+
+- [ ] Test the APK on a real Android phone before delivery. On the `Pixel_7` emulator, the host GPU mode shows flicker and corrupted or black frames after login, while the same APK renders correctly with `-gpu swiftshader_indirect`. Confirm that a real device is not affected. The developer will have the phone available soon.
 
 ## Architecture
 

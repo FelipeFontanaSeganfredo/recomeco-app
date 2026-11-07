@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/async_error_listener.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_state.dart';
 import '../domain/daily_log.dart';
 import 'daily_log_providers.dart';
 
@@ -22,47 +24,61 @@ class DailyLogsTab extends ConsumerWidget {
           error: (error, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(errorMessageFor(error), textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: () => ref.invalidate(dailyLogsProvider),
-                    child: const Text('Tentar novamente'),
-                  ),
-                ],
+              child: ErrorState(
+                message: errorMessageFor(error),
+                onRetry: () => ref.invalidate(dailyLogsProvider),
               ),
             ),
           ),
           data: (logs) {
             if (logs.isEmpty) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Nenhum registro ainda. Toque em Registrar para começar.',
-                    textAlign: TextAlign.center,
-                  ),
+              return const Padding(
+                padding: EdgeInsets.all(24),
+                child: EmptyState(
+                  icon: Icons.edit_note,
+                  message:
+                      'Nenhum registro ainda. Toque em Registrar para começar.',
                 ),
               );
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.only(bottom: 88),
-              itemCount: logs.length,
-              itemBuilder: (context, index) {
-                final log = logs[index];
-                return ListTile(
-                  title: Text(
-                    MaterialLocalizations.of(context)
-                        .formatCompactDate(DailyLog.dateFromKey(log.date)),
-                  ),
-                  subtitle: Text(_subtitleFor(log)),
-                  onTap: () =>
-                      context.push(AppRoutes.consumptionEdit(log.date)),
-                );
-              },
+            final theme = Theme.of(context);
+            final colors = theme.colorScheme;
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  itemCount: logs.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final log = logs[index];
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: colors.secondaryContainer,
+                        child: Text(
+                          '${log.cigarettesSmoked}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        MaterialLocalizations.of(context)
+                            .formatCompactDate(DailyLog.dateFromKey(log.date)),
+                      ),
+                      subtitle: Text(_subtitleFor(log)),
+                      trailing: Icon(
+                        Icons.chevron_right,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      onTap: () =>
+                          context.push(AppRoutes.consumptionEdit(log.date)),
+                    );
+                  },
+                ),
+              ),
             );
           },
         ),

@@ -12,11 +12,14 @@ import 'package:recomeco/features/profile/domain/user_profile.dart';
 import 'package:recomeco/features/profile/presentation/profile_providers.dart';
 import 'package:recomeco/features/relapses/domain/relapse.dart';
 import 'package:recomeco/features/relapses/presentation/relapse_providers.dart';
+import 'package:recomeco/features/settings/domain/app_theme_preference.dart';
+import 'package:recomeco/features/settings/presentation/theme_preference_controller.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_daily_log_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_relapse_repository.dart';
+import 'fake_theme_preference_repository.dart';
 
 /// Perfil completo usado como exemplo nos testes.
 final UserProfile sampleCompleteProfile = UserProfile(
@@ -36,12 +39,14 @@ class TestRepositories {
     required this.profile,
     required this.dailyLog,
     required this.relapse,
+    required this.themePreference,
   });
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profile;
   final FakeDailyLogRepository dailyLog;
   final FakeRelapseRepository relapse;
+  final FakeThemePreferenceRepository themePreference;
 }
 
 /// Monta o aplicativo com os repositórios falsos e aguarda a estabilização.
@@ -56,6 +61,8 @@ Future<TestRepositories> pumpTestApp(
   Map<String, List<DailyLog>>? dailyLogs,
   Map<String, List<Relapse>>? relapses,
   DateTime? now,
+  DateTime Function()? clock,
+  AppThemePreference themePreference = AppThemePreference.system,
 }) async {
   final auth = FakeAuthRepository(
     initialUser: initialUser,
@@ -73,6 +80,9 @@ Future<TestRepositories> pumpTestApp(
     relapses: relapses,
     failure: relapseFailure,
   );
+  final themePreferenceRepository = FakeThemePreferenceRepository(
+    initialPreference: themePreference,
+  );
   addTearDown(auth.dispose);
   addTearDown(profile.dispose);
   addTearDown(dailyLog.dispose);
@@ -85,7 +95,13 @@ Future<TestRepositories> pumpTestApp(
         profileRepositoryProvider.overrideWithValue(profile),
         dailyLogRepositoryProvider.overrideWithValue(dailyLog),
         relapseRepositoryProvider.overrideWithValue(relapse),
-        if (now != null) clockProvider.overrideWithValue(() => now),
+        themePreferenceRepositoryProvider.overrideWithValue(
+          themePreferenceRepository,
+        ),
+        if (clock != null)
+          clockProvider.overrideWithValue(clock)
+        else if (now != null)
+          clockProvider.overrideWithValue(() => now),
       ],
       child: const RecomecoApp(),
     ),
@@ -97,5 +113,6 @@ Future<TestRepositories> pumpTestApp(
     profile: profile,
     dailyLog: dailyLog,
     relapse: relapse,
+    themePreference: themePreferenceRepository,
   );
 }

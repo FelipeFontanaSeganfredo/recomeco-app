@@ -12,6 +12,7 @@ import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/profile/presentation/profile_form_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
 import '../../features/relapses/presentation/relapse_form_page.dart';
+import '../../features/settings/presentation/settings_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/loading_page.dart';
 import '../widgets/session_error_page.dart';
@@ -125,6 +126,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'editar',
                     builder: (context, state) =>
                         const ProfileFormPage(mode: ProfileFormMode.edit),
+                  ),
+                  GoRoute(
+                    path: 'configuracoes',
+                    builder: (context, state) => const SettingsPage(),
                   ),
                 ],
               ),

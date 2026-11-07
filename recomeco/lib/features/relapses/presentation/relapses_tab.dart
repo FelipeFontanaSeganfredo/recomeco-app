@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/async_error_listener.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_state.dart';
 import '../domain/relapse.dart';
 import 'relapse_providers.dart';
 
@@ -22,46 +24,60 @@ class RelapsesTab extends ConsumerWidget {
           error: (error, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(errorMessageFor(error), textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: () => ref.invalidate(relapsesProvider),
-                    child: const Text('Tentar novamente'),
-                  ),
-                ],
+              child: ErrorState(
+                message: errorMessageFor(error),
+                onRetry: () => ref.invalidate(relapsesProvider),
               ),
             ),
           ),
           data: (relapses) {
             if (relapses.isEmpty) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Nenhuma recaída registrada.',
-                    textAlign: TextAlign.center,
-                  ),
+              return const Padding(
+                padding: EdgeInsets.all(24),
+                child: EmptyState(
+                  icon: Icons.spa_outlined,
+                  message: 'Nenhuma recaída registrada.',
                 ),
               );
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.only(bottom: 88),
-              itemCount: relapses.length,
-              itemBuilder: (context, index) {
-                final relapse = relapses[index];
-                return ListTile(
-                  title: Text(
-                    MaterialLocalizations.of(context)
-                        .formatCompactDate(relapse.occurredAt),
-                  ),
-                  subtitle: Text(_subtitleFor(relapse)),
-                  onTap: () => context.push(AppRoutes.relapseEdit(relapse.id)),
-                );
-              },
+            final theme = Theme.of(context);
+            final colors = theme.colorScheme;
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  itemCount: relapses.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final relapse = relapses[index];
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: colors.secondaryContainer,
+                        child: Text(
+                          '${relapse.cigarettesSmoked}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        MaterialLocalizations.of(context)
+                            .formatCompactDate(relapse.occurredAt),
+                      ),
+                      subtitle: Text(_subtitleFor(relapse)),
+                      trailing: Icon(
+                        Icons.chevron_right,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      onTap: () =>
+                          context.push(AppRoutes.relapseEdit(relapse.id)),
+                    );
+                  },
+                ),
+              ),
             );
           },
         ),
