@@ -2,8 +2,15 @@
 class AppRoutes {
   const AppRoutes._();
 
+  static const String loading = '/carregando';
+  static const String login = '/login';
+  static const String register = '/cadastro';
+  static const String forgotPassword = '/recuperar-senha';
+  static const String onboarding = '/configuracao';
+  static const String sessionError = '/erro';
   static const String dashboard = '/inicio';
   static const String consumption = '/registros';
   static const String assistant = '/assistente';
   static const String profile = '/perfil';
+  static const String profileEdit = '/perfil/editar';
 }

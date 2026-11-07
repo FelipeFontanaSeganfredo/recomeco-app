@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:recomeco/app.dart';
+import 'package:recomeco/features/auth/domain/app_user.dart';
+
+import 'helpers/test_app.dart';
 
 void main() {
   Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RecomecoApp()));
-    await tester.pumpAndSettle();
+    await pumpTestApp(
+      tester,
+      initialUser: const AppUser(
+        uid: 'usuario-1',
+        email: 'usuario@exemplo.com',
+      ),
+      profiles: {'usuario-1': sampleCompleteProfile},
+    );
   }
 
   Finder navigationBarText(String text) {
@@ -21,10 +28,11 @@ void main() {
     return find.descendant(of: find.byType(AppBar), matching: find.text(text));
   }
 
-  testWidgets('abre na aba Início', (tester) async {
+  testWidgets('abre na aba Início com um usuário logado', (tester) async {
     await pumpApp(tester);
 
     expect(appBarText('Início'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('navega entre as abas', (tester) async {

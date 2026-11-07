@@ -7,6 +7,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   serverTimestamp,
@@ -168,6 +169,22 @@ describe('registro diario', () => {
       updateDoc(ref(), { cigarettesSmoked: 0, updatedAt: serverTimestamp() }),
     );
     await assertSucceeds(deleteDoc(ref()));
+  });
+
+  it('permite remover campos opcionais ao atualizar', async () => {
+    await setDoc(ref(), dailyLog({ cravingLevel: 3, note: 'Dia dificil' }));
+    await assertSucceeds(
+      updateDoc(ref(), {
+        cravingLevel: deleteField(),
+        note: deleteField(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('nao recria um registro existente com set', async () => {
+    await setDoc(ref(), dailyLog());
+    await assertFails(setDoc(ref(), dailyLog()));
   });
 
   it('exige que o id e o campo date coincidam', async () => {
