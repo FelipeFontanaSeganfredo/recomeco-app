@@ -132,8 +132,8 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 
 ## Open issues
 
-- [ ] Test the APK on a real Android phone before delivery. On the `Pixel_7` emulator, the host GPU mode shows flicker and corrupted or black frames after login, while the same APK renders correctly with `-gpu swiftshader_indirect`. Confirm that a real device is not affected. The developer will have the phone available soon.
-- [ ] Gemini through App Check in the release APK is NOT validated. On the emulator, a fresh attestation fails with `403 App attestation failed` from reCAPTCHA; an earlier success likely reused a cached debug token. Test on the real phone with a clean install, since the debug and release builds share stored tokens. Try the lowest risk threshold, then the enforcement delay fallback. This is the main remaining delivery risk.
+- [x] Real phone test: the release APK runs on a Xiaomi 12T Pro (Android 14) without the flicker or black frames seen on the emulator, which only affected its host GPU mode.
+- [x] Gemini through App Check works in the release APK on a real phone (Xiaomi 12T Pro, Android 14): clean install, enforcement on, reCAPTCHA risk threshold at the default 0.5, fresh token after clearing app data. On the emulator, fresh attestation fails with `403 App attestation failed`, which the docs say is expected; use the debug build there.
 
 ## Architecture
 
