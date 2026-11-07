@@ -9,6 +9,7 @@ class AppRoutes {
   static const String onboarding = '/configuracao';
   static const String sessionError = '/erro';
   static const String dashboard = '/inicio';
+  static const String achievements = '/conquistas';
   static const String consumption = '/registros';
   static const String consumptionNew = '/registros/novo';
   static String consumptionEdit(String date) => '/registros/$date';

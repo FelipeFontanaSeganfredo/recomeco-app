@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recomeco/app.dart';
 import 'package:recomeco/core/errors/app_failure.dart';
 import 'package:recomeco/core/time/clock_provider.dart';
+import 'package:recomeco/features/achievements/domain/unlocked_achievement.dart';
+import 'package:recomeco/features/achievements/presentation/achievement_providers.dart';
 import 'package:recomeco/features/auth/domain/app_user.dart';
 import 'package:recomeco/features/auth/presentation/auth_providers.dart';
 import 'package:recomeco/features/assistant/domain/chat_message.dart';
@@ -19,6 +21,7 @@ import 'package:recomeco/features/settings/domain/app_theme_preference.dart';
 import 'package:recomeco/features/settings/presentation/theme_preference_controller.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_achievement_repository.dart';
 import 'fake_assistant_gateway.dart';
 import 'fake_conversation_repository.dart';
 import 'fake_daily_log_repository.dart';
@@ -47,6 +50,7 @@ class TestRepositories {
     required this.conversation,
     required this.assistantGateway,
     required this.themePreference,
+    required this.achievement,
   });
 
   final FakeAuthRepository auth;
@@ -56,6 +60,7 @@ class TestRepositories {
   final FakeConversationRepository conversation;
   final FakeAssistantGateway assistantGateway;
   final FakeThemePreferenceRepository themePreference;
+  final FakeAchievementRepository achievement;
 }
 
 /// Monta o aplicativo com os repositórios falsos e aguarda a estabilização.
@@ -72,6 +77,7 @@ Future<TestRepositories> pumpTestApp(
   Map<String, List<Relapse>>? relapses,
   Map<String, List<Conversation>>? conversations,
   Map<String, Map<String, List<ChatMessage>>>? messages,
+  Map<String, List<UnlockedAchievement>>? unlockedAchievements,
   FakeAssistantGateway? assistantGateway,
   DateTime? now,
   DateTime Function()? clock,
@@ -98,6 +104,10 @@ Future<TestRepositories> pumpTestApp(
     messages: messages,
     failure: conversationFailure,
   );
+  final achievement = FakeAchievementRepository(
+    unlocked: unlockedAchievements,
+    clock: clock ?? (now == null ? null : () => now),
+  );
   final gateway = assistantGateway ?? FakeAssistantGateway();
   final themePreferenceRepository = FakeThemePreferenceRepository(
     initialPreference: themePreference,
@@ -107,6 +117,7 @@ Future<TestRepositories> pumpTestApp(
   addTearDown(dailyLog.dispose);
   addTearDown(relapse.dispose);
   addTearDown(conversation.dispose);
+  addTearDown(achievement.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -116,6 +127,7 @@ Future<TestRepositories> pumpTestApp(
         dailyLogRepositoryProvider.overrideWithValue(dailyLog),
         relapseRepositoryProvider.overrideWithValue(relapse),
         conversationRepositoryProvider.overrideWithValue(conversation),
+        achievementRepositoryProvider.overrideWithValue(achievement),
         assistantGatewayProvider.overrideWithValue(gateway),
         themePreferenceRepositoryProvider.overrideWithValue(
           themePreferenceRepository,
@@ -138,5 +150,6 @@ Future<TestRepositories> pumpTestApp(
     conversation: conversation,
     assistantGateway: gateway,
     themePreference: themePreferenceRepository,
+    achievement: achievement,
   );
 }

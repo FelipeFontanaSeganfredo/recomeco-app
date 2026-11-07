@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/achievements/presentation/achievements_page.dart';
 import '../../features/assistant/presentation/assistant_page.dart';
 import '../../features/assistant/presentation/chat_page.dart';
 import '../../features/auth/presentation/forgot_password_page.dart';
@@ -21,7 +22,7 @@ import 'app_redirect.dart';
 import 'app_routes.dart';
 import 'app_session_provider.dart';
 
-/// Roteador do aplicativo com as quatro abas principais e as rotas de
+/// Roteador do aplicativo com as cinco abas principais e as rotas de
 /// autenticação, configuração inicial e erro de perfil.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = ValueNotifier<int>(0);
@@ -75,6 +76,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.dashboard,
                 builder: (context, state) => const DashboardPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.achievements,
+                builder: (context, state) => const AchievementsPage(),
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'badge_palette.dart';
 
 /// Temas claro e escuro da direção visual "Amanhecer".
 ///
@@ -31,6 +32,7 @@ class AppTheme {
       colorScheme: colors,
       fontFamily: bodyFont,
       textTheme: textTheme,
+      extensions: [BadgePalette.fromScheme(colors)],
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
