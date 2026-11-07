@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+
+/// Paleta da direção visual "Amanhecer".
+///
+/// As telas devem usar `Theme.of(context).colorScheme`, e não estas constantes.
+/// A cor de destaque escurece o terracota `0xFFC8553D` até `0xFFB5472F` para
+/// manter contraste de leitura acima de 4,5:1 com o texto claro.
+abstract final class AppColors {
+  static const ColorScheme light = ColorScheme(
+    brightness: Brightness.light,
+    primary: Color(0xFFB5472F),
+    onPrimary: Color(0xFFFFF7EE),
+    primaryContainer: Color(0xFFF6D9C8),
+    onPrimaryContainer: Color(0xFF4A1B0C),
+    secondary: Color(0xFF8A5A3C),
+    onSecondary: Color(0xFFFFF7EE),
+    secondaryContainer: Color(0xFFF3E6D5),
+    onSecondaryContainer: Color(0xFF3E2A20),
+    tertiary: Color(0xFFE8B48F),
+    onTertiary: Color(0xFF3E2A20),
+    error: Color(0xFFA32D2D),
+    onError: Color(0xFFFFF7EE),
+    errorContainer: Color(0xFFF9DEDC),
+    onErrorContainer: Color(0xFF501313),
+    surface: Color(0xFFFBF5EC),
+    onSurface: Color(0xFF3E2A20),
+    onSurfaceVariant: Color(0xFF6F5A4C),
+    surfaceContainerLowest: Color(0xFFFFFDF9),
+    surfaceContainerLow: Color(0xFFF8F0E4),
+    surfaceContainer: Color(0xFFF6EBDD),
+    surfaceContainerHigh: Color(0xFFF3E6D5),
+    surfaceContainerHighest: Color(0xFFEDDDC9),
+    outline: Color(0xFF9C8676),
+    outlineVariant: Color(0xFFE2D2BF),
+    inverseSurface: Color(0xFF3E2A20),
+    onInverseSurface: Color(0xFFFBF5EC),
+    inversePrimary: Color(0xFFF0A58C),
+    shadow: Color(0xFF3E2A20),
+    scrim: Color(0xFF000000),
+    surfaceTint: Colors.transparent,
+  );
+
+  static const ColorScheme dark = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFFF0A58C),
+    onPrimary: Color(0xFF4A1B0C),
+    primaryContainer: Color(0xFF7A3321),
+    onPrimaryContainer: Color(0xFFFFE3D2),
+    secondary: Color(0xFFD9B49A),
+    onSecondary: Color(0xFF3E2A20),
+    secondaryContainer: Color(0xFF3A2C25),
+    onSecondaryContainer: Color(0xFFF5E9DD),
+    tertiary: Color(0xFF9A6A4F),
+    onTertiary: Color(0xFFFFF7EE),
+    error: Color(0xFFF2B8B5),
+    onError: Color(0xFF501313),
+    errorContainer: Color(0xFF791F1F),
+    onErrorContainer: Color(0xFFF9DEDC),
+    surface: Color(0xFF1F1714),
+    onSurface: Color(0xFFF5E9DD),
+    onSurfaceVariant: Color(0xFFC9B6A7),
+    surfaceContainerLowest: Color(0xFF191210),
+    surfaceContainerLow: Color(0xFF261D19),
+    surfaceContainer: Color(0xFF2A201B),
+    surfaceContainerHigh: Color(0xFF2E231D),
+    surfaceContainerHighest: Color(0xFF3A2C25),
+    outline: Color(0xFF8F7C6E),
+    outlineVariant: Color(0xFF4A3A31),
+    inverseSurface: Color(0xFFF5E9DD),
+    onInverseSurface: Color(0xFF3E2A20),
+    inversePrimary: Color(0xFFB5472F),
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+    surfaceTint: Colors.transparent,
+  );
+}

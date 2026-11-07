@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:recomeco/app.dart';
 import 'package:recomeco/core/errors/app_failure.dart';
+import 'package:recomeco/core/time/clock_provider.dart';
 import 'package:recomeco/features/auth/domain/app_user.dart';
 import 'package:recomeco/features/auth/presentation/auth_providers.dart';
 import 'package:recomeco/features/consumption/domain/daily_log.dart';
@@ -54,6 +55,7 @@ Future<TestRepositories> pumpTestApp(
   Map<String, UserProfile>? profiles,
   Map<String, List<DailyLog>>? dailyLogs,
   Map<String, List<Relapse>>? relapses,
+  DateTime? now,
 }) async {
   final auth = FakeAuthRepository(
     initialUser: initialUser,
@@ -83,6 +85,7 @@ Future<TestRepositories> pumpTestApp(
         profileRepositoryProvider.overrideWithValue(profile),
         dailyLogRepositoryProvider.overrideWithValue(dailyLog),
         relapseRepositoryProvider.overrideWithValue(relapse),
+        if (now != null) clockProvider.overrideWithValue(() => now),
       ],
       child: const RecomecoApp(),
     ),

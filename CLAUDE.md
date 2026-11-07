@@ -123,6 +123,7 @@ Work proceeds in stages, not all at once. Implementation only starts after the d
 - Gemini: use `firebase_ai` with App Check, keeping to the free tier or the lowest possible cost.
 - Relapses: only an explicitly registered relapse resets the days-without-smoking count. A daily log with consumption does not reset it; after the quit date, the app suggests registering a relapse.
 - Repository location: stays in the current folder (OneDrive sync is disabled).
+- Visual direction: "Amanhecer" — warm and human, not clinical: cream backgrounds, terracotta accent (`#C8553D`, darkened to `#B5472F` where text sits on it, for contrast), serif numerals and headings, and welcoming copy ("dias de recomeço"). A visual polish stage comes before the Gemini integration.
 
 ## Architecture
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/formatting/currency_format.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/async_error_listener.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -50,7 +51,7 @@ class ProfilePage extends ConsumerWidget {
                     if (profile.pricePerPack != null)
                       _ProfileDetail(
                         label: 'Preço do maço',
-                        value: _formatPrice(profile.pricePerPack!),
+                        value: formatCurrency(profile.pricePerPack!),
                       ),
                     const SizedBox(height: 24),
                   ],
@@ -80,10 +81,6 @@ class ProfilePage extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _formatPrice(double price) {
-    return 'R\$ ${price.toStringAsFixed(2).replaceAll('.', ',')}';
   }
 }
 
