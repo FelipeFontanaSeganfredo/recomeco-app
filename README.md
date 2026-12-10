@@ -2,6 +2,8 @@
 
 O Recomeço é um app Flutter de apoio a quem quer parar de fumar. Ele acompanha os dias de recomeço, o consumo diário, as recaídas e a economia, e oferece um assistente conversacional com limites claros. Foi feito para Android e Web como trabalho acadêmico da disciplina de Desenvolvimento Mobile, com entrega em 10/12/2026.
 
+Para a apresentação: [roteiro completo](docs/apresentacao.md) e [guia do dia](docs/dia-da-apresentacao.md), com o teste geral de saúde e o checklist.
+
 ## Funcionalidades
 
 - **Autenticação:** login e cadastro com e-mail e senha, login com Google e recuperação de senha por e-mail. Depois do login, o app encaminha para a configuração inicial ou para as abas principais.
